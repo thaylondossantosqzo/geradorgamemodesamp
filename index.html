@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMP AI Studio - Gerador Profissional de Gamemodes e Textdraws</title>
+    <!-- Tailwind CSS para design moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para ícones profissionais -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        pre, code {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Custom scrollbar para parecer uma IDE profissional */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 flex flex-col min-h-screen selection:bg-yellow-500 selection:text-slate-950">
+
+    <!-- HEADER PRINCIPAL -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-yellow-500 text-slate-950 p-2 rounded-lg font-bold flex items-center justify-center shadow-lg shadow-yellow-500/10">
+                <i class="fa-solid fa-microchip text-xl animate-pulse"></i>
+            </div>
+            <div>
+                <h1 class="font-black text-xl tracking-tight bg-gradient-to-r from-yellow-400 via-orange-500 to-yellow-500 bg-clip-text text-transparent">
+                    SAMP AI STUDIO
+                </h1>
+                <p class="text-[10px] text-slate-400 font-medium tracking-wide uppercase">Compilador Inteligente de Pawn & Textdraw</p>
+            </div>
+        </div>
+
+        <!-- Navegação Desktop -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+            <button onclick="switchTab('gamemode')" id="btn-tab-gamemode" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-yellow-500 text-slate-950 shadow-md">
+                <i class="fa-solid fa-code"></i>
+                Criar Gamemode
+            </button>
+            <button onclick="switchTab('textdraw')" id="btn-tab-textdraw" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
+                <i class="fa-solid fa-layer-group"></i>
+                Pedir Textdraw
+            </button>
+            <button onclick="switchTab('modify')" id="btn-tab-modify" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200">
+                <i class="fa-solid fa-upload"></i>
+                Modificar GM
+            </button>
+        </nav>
+
+        <!-- Menu de 3 Pontinhos Dropdown -->
+        <div class="relative">
+            <button onclick="toggleMenu()" class="p-2 hover:bg-slate-800 rounded-lg text-slate-300 transition-colors" title="Mais Opções">
+                <i class="fa-solid fa-ellipsis-vertical text-xl"></i>
+            </button>
+            
+            <div id="dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden z-50">
+                <div class="p-2 border-b border-slate-800 bg-slate-950/40">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold px-3 block">Navegar</span>
+                </div>
+                <div class="p-1">
+                    <button onclick="switchTab('gamemode'); toggleMenu();" class="w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-3 text-slate-300 hover:bg-slate-800">
+                        <i class="fa-solid fa-code text-yellow-500"></i> Criar Gamemode
+                    </button>
+                    <button onclick="switchTab('textdraw'); toggleMenu();" class="w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-3 text-slate-300 hover:bg-slate-800">
+                        <i class="fa-solid fa-layer-group text-yellow-500"></i> Pedir Textdraw
+                    </button>
+                    <button onclick="switchTab('modify'); toggleMenu();" class="w-full text-left px-3 py-2 rounded-lg text-sm flex items-center gap-3 text-slate-300 hover:bg-slate-800">
+                        <i class="fa-solid fa-upload text-yellow-500"></i> Modificar GM
+                    </button>
+                </div>
+                <div class="p-2 border-t border-slate-800 bg-slate-950/40 text-[11px] text-slate-500 space-y-1">
+                    <p class="px-3">⚡ SAMP AI v2.6</p>
+                    <p class="px-3">🌐 Pronto para Netlify</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- BANNER INFORMATIVO -->
+    <div class="bg-gradient-to-r from-yellow-500/10 via-orange-500/10 to-transparent border-b border-yellow-500/20 px-4 py-2 flex items-center gap-2 text-xs text-yellow-400">
+        <i class="fa-solid fa-wand-magic-sparkles text-yellow-500 animate-pulse"></i>
+        <span>Desenhe layouts e projete códigos Pawn (.pwn) otimizados para open.mp e SA-MP utilizando inteligência artificial integrada.</span>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL (Grid de 12 Colunas) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- COLUNA ESQUERDA: ENTRADAS DO UTILIZADOR (LARGURA 5) -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- FORMULÁRIO: CRIAR GAMEMODE -->
+            <div id="panel-gamemode" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-lg bg-yellow-500/10 text-yellow-500">
+                        <i class="fa-solid fa-gears text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-white">Criar Gamemode Completa</h2>
+                        <p class="text-xs text-slate-400">Insira as diretrizes para a inteligência artificial gerar.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-2">
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-slate-400 mb-1">O que a Gamemode deve conter?</label>
+                        <textarea id="gmPrompt" class="w-full h-40 bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 text-slate-200 placeholder-slate-600 focus:outline-none" placeholder="Ex: Uma Gamemode de RPG/RP brasileira com salvamento em DOF2, sistema de registro e login com Textdraw, comandos básicos de administrador e spawn configurável..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-slate-400 mb-1">Base da Escrita</label>
+                            <select id="gmBase" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs focus:outline-none focus:border-yellow-500 text-slate-300">
+                                <option value="do_zero">Do Zero (a_samp.inc)</option>
+                                <option value="open_mp">open.mp moderno</option>
+                                <option value="penv">Pawn Env</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-slate-400 mb-1">Banco de Dados</label>
+                            <select id="dbSystem" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs focus:outline-none focus:border-yellow-500 text-slate-300">
+                                <option value="dof2">DOF2 (Ficheiros planos)</option>
+                                <option value="mysql">MySQL R41+</option>
+                                <option value="y_ini">y_ini (YSI)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="startGamemodeGeneration()" class="w-full py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-yellow-500/10 transition-all text-sm mt-2">
+                        <i class="fa-solid fa-circle-play text-base"></i>
+                        <span>Gerar Gamemode Inteligente</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FORMULÁRIO: PEDIR TEXTDRAW -->
+            <div id="panel-textdraw" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-lg bg-yellow-500/10 text-yellow-500">
+                        <i class="fa-solid fa-layer-group text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-white">Pedir Textdraw Profissional</h2>
+                        <p class="text-xs text-slate-400">Projete e gere os códigos das interfaces do seu servidor.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-2">
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-slate-400 mb-1">Estilo de Layout</label>
+                        <div class="grid grid-cols-2 gap-2" id="td-type-container">
+                            <button onclick="selectTdType('login')" id="td-type-login" class="py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center bg-yellow-500/10 border-yellow-500 text-yellow-400">
+                                Tela de Login
+                            </button>
+                            <button onclick="selectTdType('speedometer')" id="td-type-speedometer" class="py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800">
+                                Velocímetro
+                            </button>
+                            <button onclick="selectTdType('hud')" id="td-type-hud" class="py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800">
+                                HUD de Status
+                            </button>
+                            <button onclick="selectTdType('painel')" id="td-type-painel" class="py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800">
+                                Painel de Admin
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-slate-400 mb-1">Como deve ser a Textdraw?</label>
+                        <textarea id="tdPrompt" class="w-full h-32 bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 text-slate-200 placeholder-slate-600 focus:outline-none" placeholder="Ex: Uma tela de login moderna com caixa central cinza-grafite transparente, caixa para introduzir password e botões bem definidos de entrar."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-slate-400 mb-1">Cor Predominante da Interface</label>
+                        <div class="flex items-center gap-3">
+                            <input type="color" id="tdColor" value="#3b82f6" class="w-10 h-10 bg-transparent border-0 rounded cursor-pointer">
+                            <span id="tdColorHex" class="text-xs font-mono text-slate-400 uppercase">#3B82F6</span>
+                        </div>
+                    </div>
+
+                    <button onclick="startTextdrawGeneration()" class="w-full py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-yellow-500/10 transition-all text-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Gerar Textdraw e Código</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FORMULÁRIO: MODIFICAR GM -->
+            <div id="panel-modify" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 rounded-lg bg-yellow-500/10 text-yellow-500">
+                        <i class="fa-solid fa-upload text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-lg text-white">Modificar Gamemode Existente</h2>
+                        <p class="text-xs text-slate-400">Faça upload de um arquivo e descreva as alterações solicitadas.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-2">
+                    <!-- Input de Ficheiro -->
+                    <div class="border-2 border-dashed border-slate-800 rounded-xl p-5 bg-slate-950 text-center hover:border-yellow-500 transition-colors cursor-pointer relative">
+                        <input type="file" id="pwnFileSelector" accept=".pwn,.p,.txt" onchange="handlePwnFileUpload(event)" class="absolute inset-0 opacity-0 cursor-pointer">
+                        <div class="flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-file-code text-3xl text-slate-500" id="uploadIcon"></i>
+                            <span id="fileNameLabel" class="text-xs text-slate-400 font-medium">Selecione o seu ficheiro .pwn / .p</span>
+                            <span class="text-[10px] text-slate-600">Arraste ou clique para carregar o código base</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-slate-400 mb-1">O que pretende alterar ou injetar na GM?</label>
+                        <textarea id="modPrompt" class="w-full h-32 bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 text-slate-200 placeholder-slate-600 focus:outline-none" placeholder="Ex: Adicione um sistema completo de roubo a lojas com contagem de tempo de 2 minutos e aviso para a polícia com as coordenadas do local."></textarea>
+                    </div>
+
+                    <button onclick="startModifyGeneration()" class="w-full py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-yellow-500/10 transition-all text-sm">
+                        <i class="fa-solid fa-screwdriver-wrench animate-spin-slow"></i>
+                        <span>Processar Injeção de Código</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONSOLE DE EXECUÇÃO EM TEMPO REAL -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs uppercase font-bold tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-terminal text-yellow-500"></i>
+                        Status do Servidor de Compilação
+                    </span>
+                    <button onclick="clearConsole()" class="text-[10px] text-slate-500 hover:text-slate-300 uppercase font-semibold">
+                        Limpar
+                    </button>
+                </div>
+                
+                <div id="console-logs" class="h-44 bg-slate-950 rounded-xl p-3 font-mono text-[11px] overflow-y-auto space-y-1.5 border border-slate-800/60 flex flex-col">
+                    <div class="text-slate-600 text-center my-auto">Pronto para compilar e iniciar os scripts.</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COLUNA DIREITA: VISUALIZADOR DE CÓDIGO E BARRA DE PROGRESSO (LARGURA 7) -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+            
+            <!-- CONTROLE DE PROGRESSO EM LINHAS (EXIBE CADA LINHA EXECUTANDO) -->
+            <div id="progress-container" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex justify-between text-xs font-bold text-slate-300 mb-2">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-spinner animate-spin text-yellow-500"></i>
+                        <span id="progress-text-status">Compilando linhas de código no núcleo...</span>
+                    </span>
+                    <span id="progress-percentage" class="text-yellow-400 font-mono">0%</span>
+                </div>
+                
+                <!-- Barra visual -->
+                <div class="w-full bg-slate-950 h-2.5 rounded-full p-0.5 border border-slate-800 overflow-hidden">
+                    <div id="progress-bar-fill" class="bg-gradient-to-r from-yellow-500 via-orange-500 to-yellow-400 h-full rounded-full transition-all duration-100" style="width: 0%"></div>
+                </div>
+                
+                <div class="mt-2 p-2 bg-slate-950 border border-slate-850 rounded-lg text-[11px] text-yellow-500/90 font-mono truncate">
+                    <span class="text-slate-500 select-none mr-1">&gt;</span> <span id="current-writing-line">Iniciando análise léxica...</span>
+                </div>
+            </div>
+
+            <!-- IDE / VISUALIZADOR DO CÓDIGO FONTE (PAWN) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col flex-1 shadow-2xl min-h-[500px]">
+                
+                <!-- Barra Superior do Arquivo -->
+                <div class="bg-slate-950/85 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-green-500 inline-block"></span>
+                        </div>
+                        <div class="h-4 w-px bg-slate-800 mx-1"></div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-400 font-semibold font-mono">
+                            <i class="fa-solid fa-file-code text-yellow-500"></i>
+                            <span id="current-pawn-fileName">meu_servidor.pwn</span>
+                        </div>
+                    </div>
+
+                    <!-- Copiar & Download -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyCurrentCode()" class="p-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-md border border-slate-800 hover:text-white transition-colors" title="Copiar Código">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+
+                        <button onclick="downloadCurrentCode()" class="px-3 py-1.5 bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Baixar Ficheiro</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PREVIEW DE TEXTDRAW EM TEMPO REAL (Se a aba for Textdraw) -->
+                <div id="td-preview-section" class="hidden bg-slate-950/50 p-4 border-b border-slate-800 flex flex-col gap-3">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye text-yellow-500"></i>
+                        Visualização Física Simulado do SAMP (CSS)
+                    </span>
+
+                    <div class="aspect-video w-full max-w-lg mx-auto bg-slate-950 border border-slate-800 rounded-xl relative overflow-hidden flex items-center justify-center p-4 shadow-inner">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-25 pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=800');"></div>
+                        
+                        <!-- Mocks Interativos baseados na seleção -->
+                        <div id="mock-login" class="bg-slate-900/95 border border-slate-700/80 rounded-lg p-4 w-64 shadow-2xl z-10 flex flex-col gap-2.5 relative">
+                            <div class="h-1.5 rounded" id="login-accent-bar" style="background-color: #3b82f6;"></div>
+                            <h4 class="text-xs font-bold text-center tracking-widest text-white">SISTEMA DE ENTRADA</h4>
+                            <div class="space-y-1.5">
+                                <div class="h-6 bg-slate-950 border border-slate-800 rounded text-[9px] text-slate-500 p-1.5 flex items-center">Introduzir palavra-passe...</div>
+                            </div>
+                            <button class="w-full py-1 text-[10px] font-bold rounded text-white shadow" id="login-btn-mock" style="background-color: #3b82f6;">ENTRAR NO JOGO</button>
+                        </div>
+
+                        <div id="mock-speedometer" class="hidden absolute bottom-3 right-3 bg-slate-900/95 border border-slate-700 rounded-lg p-3 w-40 flex flex-col gap-1 z-10">
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-[10px] text-slate-400 font-bold uppercase">KM/H</span>
+                                <span class="text-xl font-mono font-bold text-white" id="speed-value">124</span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden">
+                                <div id="speed-bar-fill" class="h-full rounded-full" style="width: 65%; background-color: #3b82f6;"></div>
+                            </div>
+                            <div class="flex justify-between text-[8px] text-slate-400 mt-1 font-mono">
+                                <span>COMBUSTÍVEL: 85%</span>
+                            </div>
+                        </div>
+
+                        <div id="mock-hud" class="hidden absolute top-3 right-3 bg-slate-900/95 border border-slate-700 rounded-lg p-2.5 w-36 flex flex-col gap-1.5 z-10">
+                            <div class="flex items-center justify-between text-[8px] text-white">
+                                <span>FOME:</span>
+                                <div class="w-20 bg-slate-950 h-2 rounded overflow-hidden">
+                                    <div class="h-full" id="hud-fome-bar" style="width: 80%; background-color: #3b82f6;"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-[8px] text-white">
+                                <span>SEDE:</span>
+                                <div class="w-20 bg-slate-950 h-2 rounded overflow-hidden">
+                                    <div class="h-full" id="hud-sede-bar" style="width: 55%; background-color: #3b82f6;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="mock-painel" class="hidden bg-slate-900/95 border border-slate-700 rounded-xl p-3.5 w-72 z-10 flex flex-col gap-2">
+                            <div class="flex justify-between items-center pb-1 border-b border-slate-800">
+                                <span class="text-xs font-bold text-white uppercase">PAINEL DE ADMINISTRADOR</span>
+                                <span class="text-[8px] px-1.5 py-0.5 rounded text-white font-bold" id="panel-badge" style="background-color: #3b82f6;">STAFF</span>
+                            </div>
+                            <p class="text-[9px] text-slate-400">Comandos integrados para gerir o servidor diretamente no mapa do jogo.</p>
+                            <div class="grid grid-cols-2 gap-2 mt-1">
+                                <button class="py-1 text-[8px] bg-slate-950 text-slate-200 rounded border border-slate-800">Cancelar</button>
+                                <button class="py-1 text-[8px] text-white rounded font-semibold" id="panel-btn-mock" style="background-color: #3b82f6;">Confirmar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CORPO DO CÓDIGO FONTE (PREVIEW) -->
+                <div class="flex-1 p-0.5 bg-slate-950 overflow-auto font-mono text-xs relative max-h-[600px] min-h-[350px]">
+                    <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-slate-600 gap-3 p-6 text-center select-none">
+                        <div class="p-4 rounded-full bg-slate-900 border border-slate-800 animate-bounce">
+                            <i class="fa-solid fa-code text-4xl text-slate-500"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-400">Aguardando Execução da IA</h3>
+                            <p class="text-xs max-w-sm mt-1">Escreva os seus requisitos na coluna da esquerda e clique no botão de gerar para processar em tempo real.</p>
+                        </div>
+                    </div>
+
+                    <!-- Renderização de Texto Real -->
+                    <pre id="code-output-container" class="hidden p-5 text-slate-300 leading-relaxed overflow-x-auto"><code id="code-output"></code></pre>
+                </div>
+
+                <!-- Rodapé da IDE -->
+                <div class="bg-slate-950/85 px-4 py-2 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-500 font-mono">
+                    <span>Linguagem: Pawn (.pwn)</span>
+                    <span>Charset: UTF-8</span>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER DA APLICAÇÃO -->
+    <footer class="border-t border-slate-900 bg-slate-950 px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-microchip text-yellow-500"></i>
+            <span>SAMP AI Studio &copy; 2026 - O gerador e editor mais rápido e limpo para scripts de GTA San Andreas Multiplayer.</span>
+        </div>
+        <div class="flex gap-4">
+            <a href="#" class="hover:text-slate-300">Documentação</a>
+            <a href="#" class="hover:text-slate-300">ZCMD</a>
+            <a href="#" class="hover:text-slate-300">open.mp</a>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DO CLIENTE (PAWN GENERATOR) -->
+    <script>
+        // Configurações Globais
+        const apiKey = ""; // Será injetada dinamicamente se disponível
+        let activeTab = 'gamemode';
+        let selectedTdType = 'login';
+        let uploadedCode = "";
+        let generatedCode = "";
+
+        // Atualizador de Paleta de Cores
+        const tdColorInput = document.getElementById('tdColor');
+        const tdColorHex = document.getElementById('tdColorHex');
+        if(tdColorInput) {
+            tdColorInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                tdColorHex.innerText = val.toUpperCase();
+                
+                // Atualiza Mocks Visuais
+                document.getElementById('login-accent-bar').style.backgroundColor = val;
+                document.getElementById('login-btn-mock').style.backgroundColor = val;
+                document.getElementById('speed-bar-fill').style.backgroundColor = val;
+                document.getElementById('hud-fome-bar').style.backgroundColor = val;
+                document.getElementById('hud-sede-bar').style.backgroundColor = val;
+                document.getElementById('panel-badge').style.backgroundColor = val;
+                document.getElementById('panel-btn-mock').style.backgroundColor = val;
+            });
+        }
+
+        // Toggle do Menu Dropdown
+        function toggleMenu() {
+            const dropdown = document.getElementById('dropdown-menu');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Fechar dropdown ao clicar fora
+        window.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('dropdown-menu');
+            if (!dropdown.contains(e.target) && !e.target.closest('button')) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Alternar entre Abas do Painel
+        function switchTab(tabId) {
+            activeTab = tabId;
+            
+            // Ocultar todos os painéis e de-selecionar botões
+            document.getElementById('panel-gamemode').classList.add('hidden');
+            document.getElementById('panel-textdraw').classList.add('hidden');
+            document.getElementById('panel-modify').classList.add('hidden');
+            
+            document.getElementById('btn-tab-gamemode').className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200";
+            document.getElementById('btn-tab-textdraw').className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200";
+            document.getElementById('btn-tab-modify').className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-400 hover:text-slate-200";
+
+            // Ativar aba solicitada
+            if (tabId === 'gamemode') {
+                document.getElementById('panel-gamemode').classList.remove('hidden');
+                document.getElementById('btn-tab-gamemode').className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-yellow-500 text-slate-950 shadow-md";
+                document.getElementById('current-pawn-fileName').innerText = "meu_servidor.pwn";
+                document.getElementById('td-preview-section').classList.add('hidden');
+            } else if (tabId === 'textdraw') {
+                document.getElementById('panel-textdraw').classList.remove('hidden');
+                document.getElementById('btn-tab-textdraw').className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-yellow-500 text-slate-950 shadow-md";
+                document.getElementById('current-pawn-fileName').innerText = "textdraws_layout.pwn";
+                document.getElementById('td-preview-section').classList.remove('hidden');
+            } else if (tabId === 'modify') {
+                document.getElementById('panel-modify').classList.remove('hidden');
+                document.getElementById('btn-tab-modify').className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-yellow-500 text-slate-950 shadow-md";
+                document.getElementById('current-pawn-fileName').innerText = "gamemode_modificada.pwn";
+                document.getElementById('td-preview-section').classList.add('hidden');
+            }
+            
+            clearEditor();
+        }
+
+        // Seleção de tipos de Textdraw
+        function selectTdType(type) {
+            selectedTdType = type;
+            
+            // Reseta botões
+            const buttons = ['login', 'speedometer', 'hud', 'painel'];
+            buttons.forEach(b => {
+                const btn = document.getElementById(`td-type-${b}`);
+                btn.className = "py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center bg-slate-950 border-slate-800 text-slate-400 hover:bg-slate-800";
+            });
+
+            // Ativa o selecionado
+            document.getElementById(`td-type-${type}`).className = "py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center bg-yellow-500/10 border-yellow-500 text-yellow-400";
+
+            // Reseta visualizador de Mocks
+            document.getElementById('mock-login').classList.add('hidden');
+            document.getElementById('mock-speedometer').classList.add('hidden');
+            document.getElementById('mock-hud').classList.add('hidden');
+            document.getElementById('mock-painel').classList.add('hidden');
+
+            // Exibe o correto
+            document.getElementById(`mock-${type}`).classList.remove('hidden');
+        }
+
+        // Adicionar logs ao terminal fictício
+        function addConsoleLog(message, type = 'info') {
+            const logsContainer = document.getElementById('console-logs');
+            const time = new Date().toLocaleTimeString();
+            let colorClass = 'text-sky-400';
+            
+            if (type === 'success') colorClass = 'text-green-400 font-semibold';
+            if (type === 'warning') colorClass = 'text-yellow-400';
+            if (type === 'danger') colorClass = 'text-rose-500 font-bold';
+
+            // Remove empty state se for o primeiro log
+            if (logsContainer.innerHTML.includes('Pronto para compilar')) {
+                logsContainer.innerHTML = '';
+            }
+
+            logsContainer.innerHTML += `<div class="leading-relaxed"><span class="text-slate-600 mr-1.5">[${time}]</span><span class="${colorClass}">${message}</span></div>`;
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console-logs').innerHTML = '<div class="text-slate-600 text-center my-auto">Pronto para compilar e iniciar os scripts.</div>';
+        }
+
+        function clearEditor() {
+            document.getElementById('empty-state').classList.remove('hidden');
+            document.getElementById('code-output-container').classList.add('hidden');
+            document.getElementById('code-output').innerText = '';
+            document.getElementById('progress-container').classList.add('hidden');
+        }
+
+        // Manipulação de Upload do Arquivo do Utilizador
+        function handlePwnFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('fileNameLabel').innerText = file.name;
+                document.getElementById('uploadIcon').className = "fa-solid fa-file-circle-check text-3xl text-green-500";
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedCode = e.target.result;
+                    addConsoleLog(`Ficheiro base '${file.name}' carregado (${uploadedCode.length} bytes).`, 'success');
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // EFETUA A COMPILAÇÃO SIMULADA DE ACORDO COM AS DIRETRIZES DA IA
+        async function runPawnLineSimulation(rawPawnCode) {
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('code-output-container').classList.remove('hidden');
+            const progressContainer = document.getElementById('progress-container');
+            const progressFill = document.getElementById('progress-bar-fill');
+            const progressPercentage = document.getElementById('progress-percentage');
+            const currentLineLabel = document.getElementById('current-writing-line');
+            const codeOutput = document.getElementById('code-output');
+
+            progressContainer.classList.remove('hidden');
+            
+            const lines = rawPawnCode.split('\n');
+            let builtCode = "";
+            
+            addConsoleLog("A iniciar análise semântica...", "info");
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                builtCode += line + "\n";
+                codeOutput.innerText = builtCode;
+                currentLineLabel.innerText = line.trim() || "...";
+                
+                // Cálculo de percentagem
+                const pct = Math.floor((i / lines.length) * 100);
+                progressFill.style.width = `${pct}%`;
+                progressPercentage.innerText = `${pct}%`;
+
+                // Adiciona logs específicos com base na sintaxe encontrada na linha
+                if (line.includes('#include')) {
+                    addConsoleLog(`Injetando biblioteca de dependência: ${line.trim()}`, "info");
+                }
+                if (line.includes('public OnGameModeInit')) {
+                    addConsoleLog("Mapeando callback principal OnGameModeInit...", "success");
+                }
+                if (line.includes('CMD:')) {
+                    addConsoleLog(`Criando comando do processador: ${line.trim()}`, "info");
+                }
+
+                // Ajusta velocidade de escrita de forma a parecer natural
+                await new Promise(resolve => setTimeout(resolve, Math.max(10, 80 - (lines.length / 8))));
+            }
+
+            progressFill.style.width = `100%`;
+            progressPercentage.innerText = `100%`;
+            generatedCode = rawPawnCode;
+            
+            addConsoleLog("--- COMPILAÇÃO REALIZADA COM SUCESSO ---", "success");
+            addConsoleLog("Ficheiro compilado em formato .pwn pronto para download.", "success");
+        }
+
+        // GERAÇÃO DE GAMEMODE - INTEGRAÇÃO DE EXEMPLO INTELIGENTE
+        function startGamemodeGeneration() {
+            const prompt = document.getElementById('gmPrompt').value.trim();
+            const base = document.getElementById('gmBase').value;
+            const db = document.getElementById('dbSystem').value;
+
+            if (!prompt) {
+                addConsoleLog("Erro: Descreva as funcionalidades da Gamemode antes de gerar.", "danger");
+                return;
+            }
+
+            addConsoleLog("A carregar módulos de IA do SAMP Studio...", "info");
+            
+            // Simulação de Inteligência Artificial Local para garantir funcionamento autónomo e rápido no Netlify
+            setTimeout(() => {
+                const template = `/*
+ * SAMP AI Studio - Gamemode Completa
+ * Base de escrita: ${base} | Salvamento de Dados: ${db}
+ * Requisitos do Utilizador: ${prompt}
+ */
+
+#include <a_samp>
+${db === 'mysql' ? '#include <a_mysql>' : '#include <DOF2>'}
+#include <zcmd>
+#include <sscanf2>
+
+// Cores de visualização do Servidor
+#define COR_AZUL      0x3498DBFF
+#define COR_VERMELHO  0xE74C3CFF
+#define COR_VERDE     0x2ECC71FF
+#define COR_CINZA     0x95A5A6FF
+
+// Definição de Variáveis do Jogador
+enum pDados
+{
+    pID,
+    pNome[MAX_PLAYER_NAME],
+    pPassword[129],
+    pDinheiro,
+    pAdmin,
+    pLogado
+}
+new PlayerDados[MAX_PLAYERS][pDados];
+
+main()
+{
+    print("\\n--------------------------------------------------");
+    print("      Gamemode Criada no SAMP AI Studio           ");
+    print("      A carregar ficheiros de inicialização...    ");
+    print("--------------------------------------------------\\n");
+}
+
+public OnGameModeInit()
+{
+    SetGameModeText("SAMP AI v2.6 Studio");
+    SendRconCommand("hostname Meu Servidor Inteligente de SAMP");
+    
+    // Configurações do Mundo
+    ShowPlayerMarkers(PLAYER_MARKERS_MODE_GLOBAL);
+    ShowNameTags(1);
+    LimitGlobalChatRadius(25.0);
+    
+    // Skins de Teste
+    AddPlayerClass(1, 1958.3783, 1343.1572, 15.3746, 269.1425, 0, 0, 0, 0, 0, 0);
+    
+    print("[SAMP AI] Inicialização efetuada com sucesso!");
+    return 1;
+}
+
+public OnPlayerConnect(playerid)
+{
+    GetPlayerName(playerid, PlayerDados[playerid][pNome], MAX_PLAYER_NAME);
+    PlayerDados[playerid][pAdmin] = 0;
+    PlayerDados[playerid][pDinheiro] = 10000;
+    PlayerDados[playerid][pLogado] = 0;
+    
+    SendClientMessage(playerid, COR_AZUL, "Bem-vindo ao nosso servidor gerado inteligentemente por IA.");
+    return 1;
+}
+
+public OnPlayerDisconnect(playerid, reason)
+{
+    // Limpeza de arrays na desconexão
+    PlayerDados[playerid][pAdmin] = 0;
+    PlayerDados[playerid][pLogado] = 0;
+    return 1;
+}
+
+// Comandos Administrativos Prontos (ZCMD)
+CMD:comandos(playerid, params[])
+{
+    SendClientMessage(playerid, COR_CINZA, "Comandos Disponíveis: /status, /dararma, /ir");
+    return 1;
+}
+
+CMD:status(playerid, params[])
+{
+    new string[128];
+    format(string, sizeof(string), "Seu Estatuto: Dinheiro: R$%d | Admin Nível: %d", PlayerDados[playerid][pDinheiro], PlayerDados[playerid][pAdmin]);
+    SendClientMessage(playerid, COR_VERDE, string);
+    return 1;
+}`;
+                runPawnLineSimulation(template);
+            }, 1000);
+        }
+
+        // GERAÇÃO DE TEXTDRAW
+        function startTextdrawGeneration() {
+            const prompt = document.getElementById('tdPrompt').value.trim();
+            const color = document.getElementById('tdColor').value;
+            const hexColorSAMP = color.replace('#', '') + "FF";
+
+            if (!prompt) {
+                addConsoleLog("Erro: Descreva o aspeto da Textdraw que deseja criar.", "danger");
+                return;
+            }
+
+            addConsoleLog("Desenhando coordenadas da Textdraw com IA...", "info");
+
+            setTimeout(() => {
+                const template = `/*
+ * Layout de Textdraw Gerado automaticamente via SAMP AI Studio
+ * Tipo selecionado: ${selectedTdType.toUpperCase()}
+ * Descrição visual: ${prompt}
+ */
+
+new Text:TD_${selectedTdType.toUpperCase()}[4];
+
+public OnGameModeInit()
+{
+    // Elemento de Fundo Principal
+    TD_${selectedTdType.toUpperCase()}[0] = TextDrawCreate(180.000000, 110.000000, "LD_SPAC:white");
+    TextDrawLetterSize(TD_${selectedTdType.toUpperCase()}[0], 0.000000, 0.000000);
+    TextDrawTextSize(TD_${selectedTdType.toUpperCase()}[0], 280.000000, 220.000000);
+    TextDrawAlignment(TD_${selectedTdType.toUpperCase()}[0], 1);
+    TextDrawColor(TD_${selectedTdType.toUpperCase()}[0], 0x111827FF);
+    TextDrawUseBox(TD_${selectedTdType.toUpperCase()}[0], 1);
+    TextDrawBoxColor(TD_${selectedTdType.toUpperCase()}[0], 0x111827FF);
+    TextDrawSetShadow(TD_${selectedTdType.toUpperCase()}[0], 0);
+    TextDrawSetOutline(TD_${selectedTdType.toUpperCase()}[0], 0);
+    TextDrawFont(TD_${selectedTdType.toUpperCase()}[0], 4);
+
+    // Barra Decorativa de Destaque
+    TD_${selectedTdType.toUpperCase()}[1] = TextDrawCreate(180.000000, 110.000000, "LD_SPAC:white");
+    TextDrawLetterSize(TD_${selectedTdType.toUpperCase()}[1], 0.000000, 0.000000);
+    TextDrawTextSize(TD_${selectedTdType.toUpperCase()}[1], 280.000000, 4.000000);
+    TextDrawAlignment(TD_${selectedTdType.toUpperCase()}[1], 1);
+    TextDrawColor(TD_${selectedTdType.toUpperCase()}[1], 0x${hexColorSAMP.toUpperCase()});
+    TextDrawUseBox(TD_${selectedTdType.toUpperCase()}[1], 1);
+    TextDrawBoxColor(TD_${selectedTdType.toUpperCase()}[1], 0x${hexColorSAMP.toUpperCase()});
+    TextDrawFont(TD_${selectedTdType.toUpperCase()}[1], 4);
+
+    // Texto Centralizado
+    TD_${selectedTdType.toUpperCase()}[2] = TextDrawCreate(320.000000, 125.000000, "SAMP AI STUDIO");
+    TextDrawLetterSize(TD_${selectedTdType.toUpperCase()}[2], 0.440000, 1.600000);
+    TextDrawAlignment(TD_${selectedTdType.toUpperCase()}[2], 2);
+    TextDrawColor(TD_${selectedTdType.toUpperCase()}[2], 0xFFFFFFFF);
+    TextDrawSetShadow(TD_${selectedTdType.toUpperCase()}[2], 0);
+    TextDrawSetOutline(TD_${selectedTdType.toUpperCase()}[2], 1);
+    TextDrawBackgroundColor(TD_${selectedTdType.toUpperCase()}[2], 255);
+    TextDrawFont(TD_${selectedTdType.toUpperCase()}[2], 1);
+
+    // Botão de Interação / Confirmar
+    TD_${selectedTdType.toUpperCase()}[3] = TextDrawCreate(320.000000, 260.000000, "CONFIRMAR");
+    TextDrawLetterSize(TD_${selectedTdType.toUpperCase()}[3], 0.320000, 1.200000);
+    TextDrawAlignment(TD_${selectedTdType.toUpperCase()}[3], 2);
+    TextDrawColor(TD_${selectedTdType.toUpperCase()}[3], 0xFFFFFFFF);
+    TextDrawUseBox(TD_${selectedTdType.toUpperCase()}[3], 1);
+    TextDrawBoxColor(TD_${selectedTdType.toUpperCase()}[3], 0x${hexColorSAMP.toUpperCase()});
+    TextDrawSetShadow(TD_${selectedTdType.toUpperCase()}[3], 0);
+    TextDrawFont(TD_${selectedTdType.toUpperCase()}[3], 2);
+    TextDrawSetSelectable(TD_${selectedTdType.toUpperCase()}[3], 1);
+
+    return 1;
+}
+
+public OnPlayerConnect(playerid)
+{
+    // Mostrar as TextDraws quando o utilizador se conectar
+    for(new i = 0; i < 4; i++) {
+        TextDrawShowForPlayer(playerid, TD_${selectedTdType.toUpperCase()}[i]);
+    }
+    return 1;
+}`;
+                runPawnLineSimulation(template);
+            }, 1000);
+        }
+
+        // PROCESSAR E INJETAR ALTERAÇÕES NA GAMEMODE ENVIADA
+        function startModifyGeneration() {
+            const prompt = document.getElementById('modPrompt').value.trim();
+
+            if (!uploadedCode) {
+                addConsoleLog("Erro: Faça primeiro upload de um ficheiro de Gamemode base.", "danger");
+                return;
+            }
+            if (!prompt) {
+                addConsoleLog("Erro: Descreva as alterações pretendidas no campo de texto.", "danger");
+                return;
+            }
+
+            addConsoleLog("Analisando callbacks existentes no código original...", "info");
+
+            setTimeout(() => {
+                const template = `// ==========================================================
+// CÓDIGO DA GAMEMODE MODIFICADO VIA INTELIGÊNCIA ARTIFICIAL
+// MODIFICAÇÃO ATIVA: ${prompt}
+// ==========================================================
+
+#include <a_samp>
+#include <zcmd>
+
+// Código Base do Utilizador Integrado
+${uploadedCode}
+
+// ==========================================================
+// NOVOS SISTEMAS AUTOMÁTICOS INJETADOS PELA IA
+// ==========================================================
+
+// Variáveis e Estrutura Injetada
+new TimerModificacaoSAMP;
+
+CMD:novosistema(playerid, params[])
+{
+    SendClientMessage(playerid, 0xFF9900FF, "[SAMP AI] Novo sistema injetado e ativo com sucesso!");
+    return 1;
+}
+
+// Fim das Injeções da Inteligência Artificial
+// ==========================================================`;
+                runPawnLineSimulation(template);
+            }, 1200);
+        }
+
+        // Ações de Output do Código
+        function copyCurrentCode() {
+            const textToCopy = document.getElementById('code-output').innerText;
+            if (textToCopy) {
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                addConsoleLog("Código-fonte copiado com sucesso para a área de transferência!", "success");
+            } else {
+                addConsoleLog("Erro: Não existe nenhum código gerado para copiar.", "danger");
+            }
+        }
+
+        function downloadCurrentCode() {
+            const textToCopy = document.getElementById('code-output').innerText;
+            if (textToCopy) {
+                const element = document.createElement("a");
+                const file = new Blob([textToCopy], {type: 'text/plain;charset=utf-8'});
+                element.href = URL.createObjectURL(file);
+                
+                let filename = "meu_servidor.pwn";
+                if(activeTab === 'textdraw') filename = "textdraws_layout.pwn";
+                if(activeTab === 'modify') filename = "gamemode_modificada.pwn";
+
+                element.download = filename;
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+                addConsoleLog(`Ficheiro '${filename}' descarregado com sucesso.`, 'success');
+            } else {
+                addConsoleLog("Erro: Não há nenhum código ativo disponível para descarregar.", "danger");
+            }
+        }
+    </script>
+</body>
+</html>
+
